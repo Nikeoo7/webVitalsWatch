@@ -1,15 +1,27 @@
-import 'dotenv/config';
-import express from 'express';
+import { createApp } from './app';
+import { connectDB, disconnectDB } from './config/db';
+import { env } from './config/env';
 
-const app = express();
-const PORT = Number(process.env.PORT) || 4000;
+async function main() {
+  await connectDB();
 
-app.use(express.json());
+  const app = createApp();
+  const server = app.listen(env.PORT, () => {
+    console.log(`API listening on http://localhost:${env.PORT}`);
+  });
 
-app.get('/', (_req, res) => {
-  res.json({ name: 'webvitals-watch-api', status: 'ok' });
-});
+  const shutdown = (signal: string) => {
+    console.log(`${signal} received, shutting down...`);
+    server.close(async () => {
+      await disconnectDB();
+      process.exit(0);
+    });
+  };
+  process.on('SIGINT', () => shutdown('SIGINT'));
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+}
 
-app.listen(PORT, () => {
-  console.log(`API listening on http://localhost:${PORT}`);
+main().catch((err) => {
+  console.error('Failed to start the API:', err);
+  process.exit(1);
 });
