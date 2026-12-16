@@ -7,6 +7,7 @@ import { errorHandler } from './middleware/errorHandler';
 import { notFound } from './middleware/notFound';
 import authRouter from './routes/auth';
 import healthRouter from './routes/health';
+import sitesRouter from './routes/sites';
 
 // Building the app in a function (separate from listen) lets tests create it without a real server.
 export function createApp() {
@@ -19,6 +20,7 @@ export function createApp() {
 
   app.use('/api/health', healthRouter);
   app.use('/api/auth', authRouter);
+  app.use('/api/sites', sitesRouter);
 
   app.use(notFound);
   app.use(errorHandler);

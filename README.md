@@ -41,12 +41,25 @@ npm run dev                    # starts web and api together
 | `npm run lint`         | Lint both apps                    |
 | `npm run format`       | Format the whole repo with Prettier |
 
+## API (so far)
+
+| Method | Path | Auth | Description |
+| ------ | ---- | ---- | ----------- |
+| GET | `/api/health` | no | Server and database status |
+| POST | `/api/auth/register` | no | Create an account |
+| POST | `/api/auth/login` | no | Log in, get an access token and a refresh cookie |
+| POST | `/api/auth/refresh` | cookie | Rotate the refresh token, get a new access token |
+| POST | `/api/auth/logout` | cookie | End the session |
+| GET | `/api/auth/me` | yes | Current user |
+| GET / POST | `/api/sites` | yes | List / add a monitored site |
+| GET / PATCH / DELETE | `/api/sites/:id` | yes | Read / update / delete one of your sites |
+
 ## Roadmap
 
 - [x] Project setup
-- [ ] API foundation and MongoDB
-- [ ] Authentication (JWT)
-- [ ] Sites CRUD
+- [x] API foundation and MongoDB
+- [x] Authentication (JWT access + rotating refresh tokens)
+- [x] Sites CRUD
 - [ ] Performance checks (time-series data)
 - [ ] Scheduler
 - [ ] Dashboard and charts
