@@ -1,26 +1,10 @@
-import type { Request, RequestHandler } from 'express';
-import { isValidObjectId, SiteModel, toPublicSite } from '../models/Site';
+import type { RequestHandler } from 'express';
+import { MeasurementModel } from '../models/Measurement';
+import { SiteModel, toPublicSite } from '../models/Site';
 import { AppError } from '../utils/AppError';
+import { currentUserId, findOwnedSite } from '../utils/findOwnedSite';
 
 const MAX_SITES_PER_USER = 10;
-
-function currentUserId(req: Request): string {
-  if (!req.userId) throw new AppError(401, 'Not authenticated'); // requireAuth normally prevents this
-  return req.userId;
-}
-
-/**
- * Loads a site ONLY if it belongs to the logged-in user.
- * Someone else's site gives the same 404 as a site that doesn't exist, so ids can't be probed.
- */
-async function findOwnedSite(req: Request) {
-  const id = String(req.params.id);
-  if (!isValidObjectId(id)) throw new AppError(404, 'Site not found');
-
-  const site = await SiteModel.findOne({ _id: id, user: currentUserId(req) });
-  if (!site) throw new AppError(404, 'Site not found');
-  return site;
-}
 
 export const listSites: RequestHandler = async (req, res) => {
   const sites = await SiteModel.find({ user: currentUserId(req) }).sort({ createdAt: -1 });
@@ -55,6 +39,7 @@ export const updateSite: RequestHandler = async (req, res) => {
 
 export const deleteSite: RequestHandler = async (req, res) => {
   const site = await findOwnedSite(req);
-  await site.deleteOne(); // in Step 5 this will also delete the site's measurements
+  await MeasurementModel.deleteMany({ site: site._id }); // the history goes with the site
+  await site.deleteOne();
   res.status(204).end();
 };

@@ -53,6 +53,8 @@ npm run dev                    # starts web and api together
 | GET | `/api/auth/me` | yes | Current user |
 | GET / POST | `/api/sites` | yes | List / add a monitored site |
 | GET / PATCH / DELETE | `/api/sites/:id` | yes | Read / update / delete one of your sites |
+| POST | `/api/sites/:id/checks` | yes | Measure the site now (Lighthouse) and save the result |
+| GET | `/api/sites/:id/measurements` | yes | History of measurements (`?days=30&limit=500`) |
 
 ## Roadmap
 
@@ -60,7 +62,7 @@ npm run dev                    # starts web and api together
 - [x] API foundation and MongoDB
 - [x] Authentication (JWT access + rotating refresh tokens)
 - [x] Sites CRUD
-- [ ] Performance checks (time-series data)
+- [x] Performance checks (Lighthouse + time-series data)
 - [ ] Scheduler
 - [ ] Dashboard and charts
 - [ ] Alerts
