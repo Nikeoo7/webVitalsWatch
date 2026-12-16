@@ -1,5 +1,5 @@
 import type { RequestHandler } from 'express';
-import { MeasurementModel } from '../models/Measurement';
+import { MeasurementModel, toPublicMeasurement } from '../models/Measurement';
 import { SiteModel, toPublicSite } from '../models/Site';
 import { AppError } from '../utils/AppError';
 import { currentUserId, findOwnedSite } from '../utils/findOwnedSite';
@@ -8,7 +8,28 @@ const MAX_SITES_PER_USER = 10;
 
 export const listSites: RequestHandler = async (req, res) => {
   const sites = await SiteModel.find({ user: currentUserId(req) }).sort({ createdAt: -1 });
-  res.json({ sites: sites.map(toPublicSite), limit: MAX_SITES_PER_USER });
+
+  // For each site: the newest run (even if it failed) and the newest successful run.
+  // At most 10 sites per user, so one small query pair per site is fine.
+  const withLatest = await Promise.all(
+    sites.map(async (site) => {
+      const latest = await MeasurementModel.findOne({ site: site._id }).sort({ timestamp: -1 });
+      const latestSuccess =
+        !latest || latest.status === 'success'
+          ? latest
+          : await MeasurementModel.findOne({ site: site._id, status: 'success' }).sort({
+              timestamp: -1,
+            });
+
+      return {
+        ...toPublicSite(site),
+        latest: latest ? toPublicMeasurement(latest) : null,
+        latestSuccess: latestSuccess ? toPublicMeasurement(latestSuccess) : null,
+      };
+    }),
+  );
+
+  res.json({ sites: withLatest, limit: MAX_SITES_PER_USER });
 };
 
 export const createSite: RequestHandler = async (req, res) => {
