@@ -19,6 +19,12 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     return;
   }
 
+  // MongoDB duplicate key (e.g. two people registering the same email at the same moment)
+  if (typeof err === 'object' && err !== null && 'code' in err && err.code === 11000) {
+    res.status(409).json({ error: { message: 'That value already exists' } });
+    return;
+  }
+
   console.error(err);
   res.status(500).json({ error: { message: 'Internal server error' } });
 };
