@@ -1,6 +1,7 @@
 import { createApp } from './app';
 import { connectDB, disconnectDB } from './config/db';
 import { env } from './config/env';
+import { startScheduler, stopScheduler } from './services/scheduler';
 
 async function main() {
   await connectDB();
@@ -10,8 +11,11 @@ async function main() {
     console.log(`API listening on http://localhost:${env.PORT}`);
   });
 
+  startScheduler();
+
   const shutdown = (signal: string) => {
     console.log(`${signal} received, shutting down...`);
+    stopScheduler();
     server.close(async () => {
       await disconnectDB();
       process.exit(0);

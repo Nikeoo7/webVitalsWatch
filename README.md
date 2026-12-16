@@ -56,6 +56,14 @@ npm run dev                    # starts web and api together
 | POST | `/api/sites/:id/checks` | yes | Measure the site now (Lighthouse) and save the result |
 | GET | `/api/sites/:id/measurements` | yes | History of measurements (`?days=30&limit=500`) |
 
+## Automatic checks (scheduler)
+
+Set `SCHEDULER_ENABLED=true` in `api/.env`. Every few minutes the API looks for active sites that are
+due and measures them with Lighthouse. A site is due when it has never been measured, or when its last
+run is older than `CHECK_INTERVAL_HOURS` (default 24). Failed runs are retried after
+`RETRY_DELAY_MINUTES`, up to `MAX_RETRIES` times. Because "due" is computed from the saved history,
+checks missed while the server was off are made up on the next start.
+
 ## Roadmap
 
 - [x] Project setup
@@ -63,7 +71,7 @@ npm run dev                    # starts web and api together
 - [x] Authentication (JWT access + rotating refresh tokens)
 - [x] Sites CRUD
 - [x] Performance checks (Lighthouse + time-series data)
-- [ ] Scheduler
+- [x] Scheduler
 - [ ] Dashboard and charts
 - [ ] Alerts
 - [ ] Tests and CI

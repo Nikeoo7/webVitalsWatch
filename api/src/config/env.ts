@@ -21,6 +21,16 @@ const envSchema = z.object({
     .enum(['true', 'false'])
     .default('true')
     .transform((v) => v === 'true'),
+
+  // Automatic checks. Off by default so development and tests never launch Chrome unexpectedly.
+  SCHEDULER_ENABLED: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
+  SCHEDULER_TICK_MINUTES: z.coerce.number().positive().default(5), // how often we look for due sites
+  CHECK_INTERVAL_HOURS: z.coerce.number().positive().default(24), // how often each site is measured
+  RETRY_DELAY_MINUTES: z.coerce.number().positive().default(30), // wait before retrying a failure
+  MAX_RETRIES: z.coerce.number().int().min(0).default(2), // retries before waiting a full interval
 });
 
 const parsed = envSchema.safeParse(process.env);
