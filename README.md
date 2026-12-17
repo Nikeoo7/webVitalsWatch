@@ -39,6 +39,7 @@ npm run dev                    # starts web and api together
 | `npm run dev`          | Run frontend and API together     |
 | `npm run build`        | Build both apps                   |
 | `npm run lint`         | Lint both apps                    |
+| `npm test`             | Run the API and web tests         |
 | `npm run format`       | Format the whole repo with Prettier |
 
 ## API (so far)
@@ -79,6 +80,27 @@ After every check the API compares the result with the site's recent history and
 A site needs 3 earlier successful checks before it can raise a regression alert. The same alert is not repeated while an unread one exists, or within 24 hours. The rules live in `api/src/services/alertService.ts`.
 
 To try it without waiting for a real regression: `npm run demo:seed -w api -- you@example.com`.
+
+## Testing
+
+Both apps use [Vitest](https://vitest.dev). The API also uses
+[Supertest](https://github.com/ladjs/supertest), the web app uses
+[React Testing Library](https://testing-library.com/docs/react-testing-library/intro/).
+
+```bash
+npm test                     # run all tests once (API and web)
+npm test -w api              # only the API
+npm test -w web              # only the web app
+npm run test:watch -w api    # re-run on every change
+npm run test:coverage -w web # with a coverage report
+```
+
+- **Unit tests** (`api/tests/unit`) cover the alert rules (`buildDrafts`) and the vitals ratings. They need no database.
+- **Integration tests** (`api/tests/integration`) call the real Express app against a throwaway in-memory MongoDB
+  (`mongodb-memory-server`), so they never touch your Atlas database. The first run downloads a MongoDB binary.
+- **Isolation tests** prove that one user cannot read, change or delete another user's sites, measurements or alerts.
+- **Web tests** (`web/src/**/*.test.ts(x)`) render the login, register and add-site forms in a simulated browser (jsdom)
+  and click through them like a user would. They also cover the route guards and the API client's token-refresh logic.
 
 ## Roadmap
 
