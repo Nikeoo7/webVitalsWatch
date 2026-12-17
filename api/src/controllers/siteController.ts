@@ -1,4 +1,5 @@
 import type { RequestHandler } from 'express';
+import { AlertModel } from '../models/Alert';
 import { MeasurementModel, toPublicMeasurement } from '../models/Measurement';
 import { SiteModel, toPublicSite } from '../models/Site';
 import { AppError } from '../utils/AppError';
@@ -7,7 +8,16 @@ import { currentUserId, findOwnedSite } from '../utils/findOwnedSite';
 const MAX_SITES_PER_USER = 10;
 
 export const listSites: RequestHandler = async (req, res) => {
-  const sites = await SiteModel.find({ user: currentUserId(req) }).sort({ createdAt: -1 });
+  const userId = currentUserId(req);
+  const sites = await SiteModel.find({ user: userId }).sort({ createdAt: -1 });
+
+  // How many unread alerts each site has (for the badge on its card).
+  const unread = await AlertModel.find({ user: userId, readAt: null }).select('site');
+  const unreadBySite = new Map<string, number>();
+  for (const alert of unread) {
+    const key = alert.site.toString();
+    unreadBySite.set(key, (unreadBySite.get(key) ?? 0) + 1);
+  }
 
   // For each site: the newest run (even if it failed) and the newest successful run.
   // At most 10 sites per user, so one small query pair per site is fine.
@@ -25,6 +35,7 @@ export const listSites: RequestHandler = async (req, res) => {
         ...toPublicSite(site),
         latest: latest ? toPublicMeasurement(latest) : null,
         latestSuccess: latestSuccess ? toPublicMeasurement(latestSuccess) : null,
+        unreadAlerts: unreadBySite.get(site.id as string) ?? 0,
       };
     }),
   );
@@ -61,6 +72,7 @@ export const updateSite: RequestHandler = async (req, res) => {
 export const deleteSite: RequestHandler = async (req, res) => {
   const site = await findOwnedSite(req);
   await MeasurementModel.deleteMany({ site: site._id }); // the history goes with the site
+  await AlertModel.deleteMany({ site: site._id }); // and so do its alerts
   await site.deleteOne();
   res.status(204).end();
 };

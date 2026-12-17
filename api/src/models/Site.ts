@@ -9,6 +9,7 @@ const siteSchema = new Schema(
     url: { type: String, required: true },
     strategy: { type: String, enum: STRATEGIES, default: 'mobile' },
     isActive: { type: Boolean, default: true }, // inactive sites are skipped by the scheduler
+    alertsEnabled: { type: Boolean, default: true }, // false = checks still run, no alerts are created
   },
   { timestamps: true },
 );
@@ -30,6 +31,7 @@ export function toPublicSite(site: SiteDoc) {
     url: site.url,
     strategy: site.strategy,
     isActive: site.isActive,
+    alertsEnabled: site.alertsEnabled,
     createdAt: site.get('createdAt') as Date,
   };
 }

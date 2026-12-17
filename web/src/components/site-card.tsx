@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { MetricTile } from "@/components/metric-tile";
 import { Button, buttonStyles } from "@/components/ui/button";
+import { notifyAlertsChanged } from "@/lib/alerts-events";
 import { api } from "@/lib/api";
 import { timeAgo } from "@/lib/time";
 import type { SiteWithLatest } from "@/lib/types";
@@ -16,7 +17,7 @@ import {
   rateScore,
 } from "@/lib/vitals";
 
-type Action = "check" | "toggle" | "delete";
+type Action = "check" | "toggle" | "alerts" | "delete";
 
 export function SiteCard({
   site,
@@ -48,6 +49,7 @@ export function SiteCard({
       try {
         await api.post(`/api/sites/${site.id}/checks`);
       } finally {
+        notifyAlertsChanged(); // the check may have created alerts
         await onChanged(); // a failed check is saved too, so reload either way
       }
     });
@@ -55,6 +57,12 @@ export function SiteCard({
   const togglePaused = () =>
     run("toggle", async () => {
       await api.patch(`/api/sites/${site.id}`, { isActive: !site.isActive });
+      await onChanged();
+    });
+
+  const toggleAlerts = () =>
+    run("alerts", async () => {
+      await api.patch(`/api/sites/${site.id}`, { alertsEnabled: !site.alertsEnabled });
       await onChanged();
     });
 
@@ -81,6 +89,19 @@ export function SiteCard({
                 Paused
               </span>
             )}
+            {!site.alertsEnabled && (
+              <span className="shrink-0 rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                Alerts muted
+              </span>
+            )}
+            {site.unreadAlerts > 0 && (
+              <Link
+                href="/dashboard/alerts"
+                className="shrink-0 rounded-full bg-red-600 px-2 py-0.5 text-xs font-medium text-white hover:bg-red-700"
+              >
+                {site.unreadAlerts} new {site.unreadAlerts === 1 ? "alert" : "alerts"}
+              </Link>
+            )}
           </div>
           <a
             href={site.url}
@@ -101,6 +122,9 @@ export function SiteCard({
           </Button>
           <Button variant="secondary" onClick={togglePaused} loading={action === "toggle"} disabled={busy}>
             {site.isActive ? "Pause" : "Resume"}
+          </Button>
+          <Button variant="ghost" onClick={toggleAlerts} loading={action === "alerts"} disabled={busy}>
+            {site.alertsEnabled ? "Mute alerts" : "Unmute alerts"}
           </Button>
           <Button variant="ghost" onClick={() => setConfirmingDelete(true)} disabled={busy}>
             Delete

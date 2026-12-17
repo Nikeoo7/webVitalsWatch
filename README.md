@@ -55,6 +55,10 @@ npm run dev                    # starts web and api together
 | GET / PATCH / DELETE | `/api/sites/:id` | yes | Read / update / delete one of your sites |
 | POST | `/api/sites/:id/checks` | yes | Measure the site now (Lighthouse) and save the result |
 | GET | `/api/sites/:id/measurements` | yes | History of measurements (`?days=30&limit=500`) |
+| GET | `/api/alerts` | yes | Your alerts (`?unread=true&limit=50`) and the unread count |
+| GET | `/api/alerts/unread-count` | yes | Just the unread count (used by the bell) |
+| PATCH | `/api/alerts/:id/read` | yes | Mark one alert as read |
+| POST | `/api/alerts/read-all` | yes | Mark all your alerts as read |
 
 ## Automatic checks (scheduler)
 
@@ -63,6 +67,18 @@ due and measures them with Lighthouse. A site is due when it has never been meas
 run is older than `CHECK_INTERVAL_HOURS` (default 24). Failed runs are retried after
 `RETRY_DELAY_MINUTES`, up to `MAX_RETRIES` times. Because "due" is computed from the saved history,
 checks missed while the server was off are made up on the next start.
+
+## Alerts
+
+After every check the API compares the result with the site's recent history and creates an in-app alert when:
+
+- a metric (LCP, TBT, CLS or score) is at least 20% worse than the average of the previous 5 successful checks, and the change is large enough to matter (a regression),
+- a metric moves into Google's "poor" range, or
+- the site cannot be measured 2 times in a row.
+
+A site needs 3 earlier successful checks before it can raise a regression alert. The same alert is not repeated while an unread one exists, or within 24 hours. The rules live in `api/src/services/alertService.ts`.
+
+To try it without waiting for a real regression: `npm run demo:seed -w api -- you@example.com`.
 
 ## Roadmap
 
@@ -74,5 +90,5 @@ checks missed while the server was off are made up on the next start.
 - [x] Scheduler
 - [x] Frontend: auth pages, protected routes, layout
 - [x] Dashboard and charts
-- [ ] Alerts
+- [x] Alerts (in-app)
 - [ ] Tests and CI

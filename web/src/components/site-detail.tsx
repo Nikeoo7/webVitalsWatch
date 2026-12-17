@@ -7,6 +7,7 @@ import { MetricTile } from "@/components/metric-tile";
 import { TrendChart } from "@/components/trend-chart";
 import type { ChartPoint } from "@/components/trend-chart";
 import { Button } from "@/components/ui/button";
+import { notifyAlertsChanged } from "@/lib/alerts-events";
 import { api } from "@/lib/api";
 import type { Measurement, Site } from "@/lib/types";
 import { formatCls, formatMs, formatScore, formatSeconds, rateMetric, rateScore } from "@/lib/vitals";
@@ -98,6 +99,7 @@ export function SiteDetail({ siteId }: { siteId: string }) {
       setCheckError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setChecking(false);
+      notifyAlertsChanged(); // the check may have created alerts
       setReloadKey((k) => k + 1); // a failed check is saved too, so reload either way
     }
   }

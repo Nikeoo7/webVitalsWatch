@@ -55,6 +55,7 @@ export const updateSiteSchema = z
     name: nameSchema,
     strategy: z.enum(STRATEGIES),
     isActive: z.boolean(),
+    alertsEnabled: z.boolean(),
   })
   .partial()
   .refine((data) => Object.keys(data).length > 0, 'Send at least one field to update');

@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import { env } from './config/env';
 import { errorHandler } from './middleware/errorHandler';
 import { notFound } from './middleware/notFound';
+import alertsRouter from './routes/alerts';
 import authRouter from './routes/auth';
 import healthRouter from './routes/health';
 import sitesRouter from './routes/sites';
@@ -21,6 +22,7 @@ export function createApp() {
   app.use('/api/health', healthRouter);
   app.use('/api/auth', authRouter);
   app.use('/api/sites', sitesRouter);
+  app.use('/api/alerts', alertsRouter);
 
   app.use(notFound);
   app.use(errorHandler);

@@ -7,7 +7,8 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "demo:seed": "tsx src/scripts/seedDemo.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
