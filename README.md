@@ -6,14 +6,13 @@ Monitor the Core Web Vitals (LCP, TBT, CLS) and the performance score of your we
 
 Add a page, and WebVitals Watch measures it with Lighthouse on a schedule, stores every result, draws the history, and tells you when something regressed, for example after a bad release.
 
-<!--
-SCREENSHOTS: add 3 images to docs/screenshots/ (dashboard.png, site-detail.png, alerts.png),
-then delete this comment and uncomment the table below.
+## Screenshots
 
 | Dashboard | Site history | Alerts |
 | --- | --- | --- |
-| ![Dashboard](docs/screenshots/dashboard.png) | ![Site history](docs/screenshots/site-detail.png) | ![Alerts](docs/screenshots/alerts.png) |
--->
+| ![Dashboard with two monitored sites and an alert badge](docs/screenshots/dashboard.png) | ![Trend charts for score, LCP, TBT and CLS](docs/screenshots/site-detail.png) | ![Alerts list with regression and poor-range alerts](docs/screenshots/alerts.png) |
+
+The demo site uses synthetic data from `npm run demo:seed`, so you can see the alerts without waiting for a real regression.
 
 ## Features
 
