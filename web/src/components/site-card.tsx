@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { MetricTile } from "@/components/metric-tile";
-import { Button } from "@/components/ui/button";
+import { Button, buttonStyles } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { timeAgo } from "@/lib/time";
 import type { SiteWithLatest } from "@/lib/types";
@@ -92,6 +93,9 @@ export function SiteCard({
         </div>
 
         <div className="flex flex-wrap gap-2">
+          <Link href={`/dashboard/sites/${site.id}`} className={buttonStyles("secondary")}>
+            View history
+          </Link>
           <Button onClick={runCheck} loading={action === "check"} disabled={busy}>
             {action === "check" ? "Checking..." : "Run check"}
           </Button>

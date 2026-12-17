@@ -73,6 +73,6 @@ checks missed while the server was off are made up on the next start.
 - [x] Performance checks (Lighthouse + time-series data)
 - [x] Scheduler
 - [x] Frontend: auth pages, protected routes, layout
-- [ ] Dashboard and charts
+- [x] Dashboard and charts
 - [ ] Alerts
 - [ ] Tests and CI
